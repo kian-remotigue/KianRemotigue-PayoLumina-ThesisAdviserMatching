@@ -23,6 +23,6 @@ Many student groups want the same popular teachers to help them, so some teacher
 The system checks if an adviser is already at their maximum group limit before accepting a new request. This has to be checked securely in PHP on the backend so users cannot bypass the limit through the React frontend interface.
 
 ### Rules (who can do what)
-- Student groups can only submit and withdraw their own requests.
-- Advisers can only accept or decline requests that are sent directly to them.
-- Only the research coordinator can change adviser limits and reassign groups.
+1. Student groups can only submit and withdraw their own requests.
+2. Advisers can only accept or decline requests that are sent directly to them.
+3. Only the research coordinator can change adviser limits and reassign groups.
