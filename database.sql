@@ -37,7 +37,7 @@ CREATE TABLE requests (
 
 CREATE TABLE assignments (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  group_id INT NOT NULL UNIQUE,          -- one group = one adviser (Rule 5)
+  group_id INT NOT NULL UNIQUE,          -- one group can have only one adviser
   adviser_id INT NOT NULL,
   assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (group_id) REFERENCES users(id),
