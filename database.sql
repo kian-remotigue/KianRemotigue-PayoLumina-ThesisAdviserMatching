@@ -74,4 +74,4 @@ INSERT INTO requests (id, group_id, adviser_id, choice_order, status) VALUES
 (5,8,3,3,'pending');
 -- Group 4 and Group 5 have no requests -> their first request should PASS (201)
 
-INSERT INTO assignments (group_id, adviser_id) VALUES (6,1);
+INSERT INTO assignments (group_id, adviser_id) VALUES (6,1);-- End of PayoLumina database
