@@ -1,14 +1,77 @@
--- Your tables and sample data.
--- The server imports this file into YOUR database whenever it changes
--- (that resets the tables, so keep your sample data in here).
--- Do NOT add CREATE DATABASE or USE lines; the server picks the database for you.
+-- PayoLumina: Thesis Adviser Matching
+-- Import in phpMyAdmin (Import tab). Creates its OWN database.
+DROP DATABASE IF EXISTS payolumina_kian;
+CREATE DATABASE payolumina_kian CHARACTER SET utf8mb4;
+USE payolumina_kian;
 
-CREATE TABLE notes (
+-- Login accounts for all 3 roles. A student group logs in as a 'group' user.
+CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  title VARCHAR(200) NOT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  username VARCHAR(30) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('coordinator','adviser','group') NOT NULL
+);
 
-INSERT INTO notes (title) VALUES
-  ('Welcome! This note came from database.sql'),
-  ('Edit or delete me to test your API');
+CREATE TABLE advisers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  field VARCHAR(100) NOT NULL,
+  max_groups TINYINT NOT NULL DEFAULT 2,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  group_id INT NOT NULL,                 -- users.id of the group
+  adviser_id INT NOT NULL,
+  choice_order TINYINT NOT NULL,         -- 1, 2 or 3
+  status ENUM('pending','accepted','declined','withdrawn','cancelled') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (group_id) REFERENCES users(id),
+  FOREIGN KEY (adviser_id) REFERENCES advisers(id),
+  INDEX (group_id, status),
+  INDEX (adviser_id, status)
+);
+
+CREATE TABLE assignments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  group_id INT NOT NULL UNIQUE,          -- one group = one adviser (Rule 5)
+  adviser_id INT NOT NULL,
+  assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (group_id) REFERENCES users(id),
+  FOREIGN KEY (adviser_id) REFERENCES advisers(id)
+);
+
+-- Passwords are set by running api/_setup_passwords.php ONCE (see steps).
+INSERT INTO users (id, username, name, password_hash, role) VALUES
+(1,'coordinator','Research Coordinator','x','coordinator'),
+(2,'adviser1','Dr. Santos','x','adviser'),
+(3,'adviser2','Prof. Reyes','x','adviser'),
+(4,'adviser3','Engr. Cruz','x','adviser'),
+(5,'adviser4','Dr. Lim','x','adviser'),
+(6,'group1','Group 1 - Alpha','x','group'),
+(7,'group2','Group 2 - Beta','x','group'),
+(8,'group3','Group 3 - Gamma','x','group'),
+(9,'group4','Group 4 - Delta','x','group'),
+(10,'group5','Group 5 - Epsilon','x','group');
+
+INSERT INTO advisers (id, user_id, name, field, max_groups) VALUES
+(1,2,'Dr. Santos','Web Development',1),   -- limit 1 -> will be FULL
+(2,3,'Prof. Reyes','Data Science',2),
+(3,4,'Engr. Cruz','Networking',2),
+(4,5,'Dr. Lim','Mobile Apps',2);
+
+-- Group 1 already accepted by Dr. Santos -> Dr. Santos is now FULL (1/1)
+INSERT INTO requests (id, group_id, adviser_id, choice_order, status) VALUES
+(1,6,1,1,'accepted'),
+-- Group 2 asks the FULL adviser -> adviser accept should FAIL (409)
+(2,7,1,1,'pending'),
+-- Group 3 already has 3 pending requests -> a 4th should FAIL (409)
+(3,8,1,1,'pending'),
+(4,8,2,2,'pending'),
+(5,8,3,3,'pending');
+-- Group 4 and Group 5 have no requests -> their first request should PASS (201)
+
+INSERT INTO assignments (group_id, adviser_id) VALUES (6,1);
