@@ -1,8 +1,8 @@
 -- PayoLumina: Thesis Adviser Matching
 -- Import in phpMyAdmin (Import tab). Creates its OWN database.
-DROP DATABASE IF EXISTS payolumina_kian;
-CREATE DATABASE payolumina_kian CHARACTER SET utf8mb4;
-USE payolumina_kian;
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS assignments, requests, advisers, users;
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- Login accounts for all 3 roles. A student group logs in as a 'group' user.
 CREATE TABLE users (
@@ -44,18 +44,20 @@ CREATE TABLE assignments (
   FOREIGN KEY (adviser_id) REFERENCES advisers(id)
 );
 
--- Passwords are set by running api/_setup_passwords.php ONCE (see steps).
+-- Replace the whole users INSERT in database.sql with this one.
+-- The passwords are already hashed, so you do NOT need _setup_passwords.php anymore.
+-- coordinator: coord@123 | advisers: adviser@123 | groups: group@123
 INSERT INTO users (id, username, name, password_hash, role) VALUES
-(1,'coordinator','Research Coordinator','x','coordinator'),
-(2,'adviser1','Dr. Santos','x','adviser'),
-(3,'adviser2','Prof. Reyes','x','adviser'),
-(4,'adviser3','Engr. Cruz','x','adviser'),
-(5,'adviser4','Dr. Lim','x','adviser'),
-(6,'group1','Group 1 - Alpha','x','group'),
-(7,'group2','Group 2 - Beta','x','group'),
-(8,'group3','Group 3 - Gamma','x','group'),
-(9,'group4','Group 4 - Delta','x','group'),
-(10,'group5','Group 5 - Epsilon','x','group');
+(1,'coordinator','Research Coordinator','$2y$10$xuxw/qfUeEyNqJmwBAnt5eyY5GfrqBYB.n6X4oWkLdkb.WH9pBsfO','coordinator'),
+(2,'adviser1','Dr. Santos','$2y$10$Uarwi9Jms8HTppMMcKCrK.HiwB5HMNWfDd5y0Qb45mojQ/L/YS5Zm','adviser'),
+(3,'adviser2','Prof. Reyes','$2y$10$Uarwi9Jms8HTppMMcKCrK.HiwB5HMNWfDd5y0Qb45mojQ/L/YS5Zm','adviser'),
+(4,'adviser3','Engr. Cruz','$2y$10$Uarwi9Jms8HTppMMcKCrK.HiwB5HMNWfDd5y0Qb45mojQ/L/YS5Zm','adviser'),
+(5,'adviser4','Dr. Lim','$2y$10$Uarwi9Jms8HTppMMcKCrK.HiwB5HMNWfDd5y0Qb45mojQ/L/YS5Zm','adviser'),
+(6,'group1','Group 1 - Alpha','$2y$10$VzUwQB39mL10Meew6Nigz.6.kfV01sVJBAt970qRpuGM000yh2vhi','group'),
+(7,'group2','Group 2 - Beta','$2y$10$VzUwQB39mL10Meew6Nigz.6.kfV01sVJBAt970qRpuGM000yh2vhi','group'),
+(8,'group3','Group 3 - Gamma','$2y$10$VzUwQB39mL10Meew6Nigz.6.kfV01sVJBAt970qRpuGM000yh2vhi','group'),
+(9,'group4','Group 4 - Delta','$2y$10$VzUwQB39mL10Meew6Nigz.6.kfV01sVJBAt970qRpuGM000yh2vhi','group'),
+(10,'group5','Group 5 - Epsilon','$2y$10$VzUwQB39mL10Meew6Nigz.6.kfV01sVJBAt970qRpuGM000yh2vhi','group');
 
 INSERT INTO advisers (id, user_id, name, field, max_groups) VALUES
 (1,2,'Dr. Santos','Web Development',1),   -- limit 1 -> will be FULL
