@@ -32,6 +32,15 @@ function check_request_unique($pdo, $group_id, $adviser_id, $order) {
     }
 }
 
+// NEW: a full adviser is hidden from new requests, so PHP refuses a new request to a full adviser
+function check_adviser_open($pdo, $adviser_id) {
+    $s = $pdo->prepare('SELECT max_groups FROM advisers WHERE id = ?');
+    $s->execute([$adviser_id]);
+    $max = $s->fetchColumn();
+    if ($max !== false && adviser_load($pdo, $adviser_id) >= (int)$max)
+        json_out(['error' => "Rule 4: this adviser is full ($max of $max groups) and cannot receive new requests"], 409);
+}
+
 //  Adviser cannot exceed max_groups.
 // Call INSIDE a transaction; it locks the adviser row so two accepts cannot both slip in.
 function check_adviser_capacity($pdo, $adviser_id) {

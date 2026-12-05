@@ -167,3 +167,16 @@ input.num { width: 5rem; }
   .toast { border-radius: 22px; }
   .who-text { display: none; }
 }
+
+/* ---------- search, filters, pagination, forms ---------- */
+.toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+input.search { flex: 1 1 220px; min-width: 200px; max-width: 360px; }
+.note { margin-bottom: .8rem; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; color: var(--muted); font-size: .9rem; }
+.form-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; align-items: end; padding: 1.3rem 1.4rem; margin-bottom: 1.2rem; }
+.form-card h3 { grid-column: 1 / -1; font-size: 1.15rem; }
+.form-card .btn { justify-self: start; }
+.assign-card { display: grid; gap: .7rem; padding: 1.1rem 1.4rem; margin-bottom: 1rem; }
+.assign-card h3 { font-size: 1.1rem; }
+td .btn + .btn { margin-left: .4rem; }
+td input { min-width: 130px; }

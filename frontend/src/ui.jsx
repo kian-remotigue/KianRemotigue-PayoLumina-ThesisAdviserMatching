@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 // Small shared pieces.
 
 // One avatar per seat an adviser has. A dark avatar with a person = taken, dashed = open.
@@ -53,5 +55,38 @@ export function Skeleton() {
     <div className="cards" aria-busy="true" aria-label="Loading">
       {[0, 1, 2].map((i) => <div key={i} className="skeleton" />)}
     </div>
+  );
+}
+
+// ---------- search and pagination ----------
+
+export function SearchBox({ value, onChange, placeholder = 'Search' }) {
+  return (
+    <input
+      className="search" type="search" value={value} placeholder={placeholder} aria-label={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+
+export const PAGE_SIZE = 10;
+
+// Cuts a list into pages: const paged = usePaged(list); then show paged.slice
+export function usePaged(items, size = PAGE_SIZE) {
+  const [page, setPage] = useState(1);
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const current = Math.min(page, pages);
+  return { slice: items.slice((current - 1) * size, current * size), page: current, pages, setPage, total: items.length };
+}
+
+// Previous / Next buttons. Hidden while everything fits on one page.
+export function Pager({ page, pages, setPage, total }) {
+  if (pages <= 1) return null;
+  return (
+    <nav className="pager" aria-label="Pages">
+      <button className="btn ghost small" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+      <span>Page {page} of {pages} ({total} records)</span>
+      <button className="btn ghost small" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+    </nav>
   );
 }
